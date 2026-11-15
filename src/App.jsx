@@ -408,7 +408,7 @@ function FormFields({ form, answers, errors, onAnswer }) {
 
         const email = g.fields[0]?.sectionEmail
         return (
-          <div key={gi} className="bg-[#faf8f3] border border-[#eee7d8] p-5 rounded-md">
+          <div key={gi} className="border-t border-[#e8e4dc] pt-6 first:border-0 first:pt-0">
             <p className="text-lg font-normal text-[#2c2418] mb-0.5" style={SERIF}>{g.section}</p>
             {email && <p className="text-sm text-[#9e8b6f] font-bold mb-3">{email}</p>}
             <div className="space-y-5">
