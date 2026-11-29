@@ -23,10 +23,12 @@ const CHOICE_GRID = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, m
 // Month / day / year drop-downs in place of the browser's date box, so a year can't be mistyped (a form once came in as year 0007).
 // The answer is saved as YYYY-MM-DD, the same as before, and stays empty until all three are chosen.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-function DateSelects({ value, onChange }) {
+function DateSelects({ value, onChange, fixedMonth }) {
+  // fixedMonth ('2027-03'): the month and year are pre-filled and locked, only the day is chosen
+  const fm = /^(\d{4})-(\d{2})$/.exec(fixedMonth || '')
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '')
-  const [y, setY] = useState(m ? m[1] : '')
-  const [mo, setMo] = useState(m ? m[2] : '')
+  const [y, setY] = useState(fm ? fm[1] : m ? m[1] : '')
+  const [mo, setMo] = useState(fm ? fm[2] : m ? m[2] : '')
   const [d, setD] = useState(m ? m[3] : '')
   const thisYear = new Date().getFullYear()
   const years = []
@@ -37,6 +39,17 @@ function DateSelects({ value, onChange }) {
     if (nd && Number(nd) > maxDay) nd = ''
     setY(ny); setMo(nmo); setD(nd)
     onChange(ny && nmo && nd ? ny + '-' + nmo + '-' + nd : '')
+  }
+  if (fm) {
+    return (
+      <div className="flex gap-2 flex-wrap items-center">
+        <span className="text-base font-bold text-[#886c44]" style={SANS}>{MONTHS[Number(fm[2]) - 1]} {fm[1]}</span>
+        <select aria-label="Day" value={d} onChange={e => update(y, mo, e.target.value)} className={INPUT.replace('w-full', 'min-w-0')} style={{ ...SANS, flex: '1 1 120px' }}>
+          <option value="">Choose a day</option>
+          {Array.from({ length: daysIn }, (_, i) => String(i + 1).padStart(2, '0')).map(dd => <option key={dd} value={dd}>{Number(dd)}</option>)}
+        </select>
+      </div>
+    )
   }
   return (
     <div className="flex gap-2 flex-wrap">
@@ -172,7 +185,7 @@ function QuestionInput({ question: q, value, onChange, errors = {} }) {
       )
 
     case 'date':
-      return <DateSelects value={value} onChange={onChange} />
+      return <DateSelects value={value} onChange={onChange} fixedMonth={q.fixed_month} />
 
     default:
       return null
