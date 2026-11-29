@@ -984,16 +984,22 @@ function PollPage({ id }) {
 // Short link: ?e=state-of-the-star  ->  look the slug up, then show the normal event page.
 function EventBySlug({ slug }) {
   const [id, setId] = useState(undefined)
+  const [formId, setFormId] = useState(null)
   useEffect(() => {
     const key = slug.toLowerCase()
     // exact match first; a link without the year (e.g. ?e=state-of-the-star) opens the newest one with a year
     supabase.from('vol_events').select('id').eq('slug', key).maybeSingle().then(async ({ data }) => {
       if (data?.id) return setId(data.id)
       const { data: rows } = await supabase.from('vol_events').select('id,slug').like('slug', key + '-____').order('slug', { ascending: false }).limit(1)
-      setId(rows?.[0]?.id || null)
+      if (rows?.[0]?.id) return setId(rows[0].id)
+      // not an event: a form can have a short address too (nsh_forms.slug)
+      const { data: form } = await supabase.from('nsh_forms').select('id').ilike('slug', key).maybeSingle()
+      if (form?.id) setFormId(form.id)
+      setId(null)
     })
   }, [slug])
   if (id === undefined) return <LoadingScreen />
+  if (formId) return <FormPage id={formId} />
   if (!id) return <NotFound />
   return <EventPage id={id} />
 }
