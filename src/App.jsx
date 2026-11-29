@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { Check, Calendar, MapPin } from 'lucide-react'
 import { supabase } from './supabase'
+import AdminGate from './AdminGate.jsx'
 import { FONT, DISPLAY, SERIF, SANS, INPUT, fmtDate, fmtTime, groupFieldsBySection, LoadingScreen, NotFound } from './shared.jsx'
 
 const AdminDashboard = lazy(() => import('./AdminDashboard.jsx'))
@@ -1035,8 +1036,10 @@ export default function App() {
   if (view === 'poll'  && id) return <PollPage id={id} />
   if (view === 'form'  && id) return <FormPage id={id} />
   return (
-    <Suspense fallback={<LoadingScreen />}>
-      <AdminDashboard />
-    </Suspense>
+    <AdminGate>
+      <Suspense fallback={<LoadingScreen />}>
+        <AdminDashboard />
+      </Suspense>
+    </AdminGate>
   )
 }
