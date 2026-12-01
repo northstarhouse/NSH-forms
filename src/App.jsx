@@ -421,10 +421,17 @@ function FormFields({ form, answers, errors, onAnswer }) {
         }
 
         const email = g.fields[0]?.sectionEmail
+        // A form can ask for gold, bold section headings with more room around them (sectionStyle: 'gold' on the section's first field)
+        // and a short paragraph under the heading (sectionText).
+        const gold = g.fields[0]?.sectionStyle === 'gold'
+        const sectionText = g.fields[0]?.sectionText
         return (
-          <div key={gi} className="border-t border-[#e8e4dc] pt-6 first:border-0 first:pt-0">
-            <p className="text-lg font-normal text-[#2c2418] mb-0.5" style={SERIF}>{g.section}</p>
+          <div key={gi} className={gold ? 'border-t border-[#e8e4dc] pt-10 mt-4 first:border-0 first:pt-0 first:mt-0' : 'border-t border-[#e8e4dc] pt-6 first:border-0 first:pt-0'}>
+            {gold
+              ? <p className="text-xl font-bold text-[#886c44] pb-2 mb-4 border-b-2 border-[#886c44]/40" style={SERIF}>{g.section}</p>
+              : <p className="text-lg font-normal text-[#2c2418] mb-0.5" style={SERIF}>{g.section}</p>}
             {email && <p className="text-sm text-[#9e8b6f] font-bold mb-3">{email}</p>}
+            {sectionText && <p className="text-[15px] text-[#6b6152] leading-relaxed mb-5" style={SANS}>{sectionText}</p>}
             <div className="space-y-5">
               {g.fields.map((q, qi) => (
                 <div key={q.id} className={`pt-4 first:pt-0 border-t first:border-0 border-[#e8e4dc] ${errors[q.id] ? 'ring-2 ring-red-400 rounded-md p-2 -m-2' : ''}`}>
@@ -432,6 +439,7 @@ function FormFields({ form, answers, errors, onAnswer }) {
                     {q.label}
                     {q.required && <span className="text-red-500 ml-1">*</span>}
                   </p>
+                  {q.text && <p className="text-[15px] text-[#3a3226] leading-relaxed mb-3" style={SANS}>{q.text}</p>}
                   {errors[q.id] && <p className="text-xs text-red-500 font-bold mb-2">Required.</p>}
                   <QuestionInput question={q} value={answers[q.id]} onChange={v => onAnswer(q, v)} errors={errors} />
                   {q.id === 'pt4addr1' && (
@@ -445,7 +453,7 @@ function FormFields({ form, answers, errors, onAnswer }) {
                       Same as above
                     </button>
                   )}
-                  {q.type !== 'short_text' && q.type !== 'long_text' && (
+                  {q.type !== 'short_text' && q.type !== 'long_text' && !q.noNote && (
                     <QuestionNote value={answers[q.id + '__note']} onChange={v => onAnswer({ id: q.id + '__note' }, v)} />
                   )}
                 </div>
