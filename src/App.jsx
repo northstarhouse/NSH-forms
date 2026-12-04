@@ -540,24 +540,31 @@ function FormPage({ id }) {
   if (loading) return <LoadingScreen />
   if (!form)   return <NotFound />
 
+  // A Friend of the North Star House (a $300 rental with no security deposit, sent from the Portal) gets a form worded as a thank-you to volunteers.
+  const isFriend = !!(terms && terms.price_cents === 30000 && !terms.deposit_cents)
+  const FRIEND_INTRO = 'Thank you for everything you give to the North Star House. Our volunteers are the heart of this place, and we are so grateful for your time, your care and your hard work. Hosting your event here is one small way we can say thank you. Please tell us a little about your event below, and we will take it from there.'
+
   return (
     <div className="bg-[#e6ded0] min-h-screen" style={SANS}>
       <div className="max-w-3xl mx-auto px-6 py-8">
         <div className="h-3.5 bg-[#886c44] rounded-t-sm" />
         <div className="bg-white p-8 sm:p-10">
 
-          <h1 className="text-[28px] font-normal mb-2 text-[#2a2420] leading-tight" style={SERIF}>{form.title}</h1>
-          {form.description && (
+          <h1 className="text-[28px] font-normal mb-2 text-[#2a2420] leading-tight" style={SERIF}>{isFriend ? 'Friend of the North Star House: Pre-Booking Form' : form.title}</h1>
+          {isFriend ? (
+            <p className="text-[15px] text-[#6b6152] mb-8 leading-relaxed" style={SANS}>{FRIEND_INTRO}</p>
+          ) : form.description && (
             <p className="text-[15px] text-[#6b6152] mb-8 leading-relaxed" style={SANS}>{form.description}</p>
           )}
-          {!form.description && <div className="mb-6" />}
+          {!form.description && !isFriend && <div className="mb-6" />}
 
           {terms && !submitted && (
             <div className="mb-8 px-6 py-5 bg-[#faf8f3] rounded-md border border-[#886c44]" style={SANS}>
-              <div className="text-[13px] font-bold uppercase tracking-wide text-[#886c44] mb-2">Your rental pricing</div>
+              <div className="text-[13px] font-bold uppercase tracking-wide text-[#886c44] mb-2">{isFriend ? 'Our thank-you to you' : 'Your rental pricing'}</div>
               {terms.price_cents ? <div className="text-[16px] text-[#2c2418]">Event price: <strong>{'$' + (terms.price_cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div> : null}
               {terms.deposit_cents ? <div className="text-[16px] text-[#2c2418]">Refundable security deposit: <strong>{'$' + (terms.deposit_cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div> : null}
-              <div className="text-[13px] text-[#6b6152] mt-2">These amounts will be listed in your rental agreement.</div>
+              {isFriend && <div className="text-[16px] text-[#2c2418]">No security deposit is needed.</div>}
+              <div className="text-[13px] text-[#6b6152] mt-2">{isFriend ? 'This amount will be listed in your rental agreement.' : 'These amounts will be listed in your rental agreement.'}</div>
             </div>
           )}
 
